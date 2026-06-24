@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Выбор времени записи</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--tg-theme-bg-color, #181818);
+            color: var(--tg-theme-text-color, #ffffff);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h3 {
+            margin-bottom: 20px;
+            color: var(--tg-theme-hint-color, #aaaaaa);
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--tg-theme-button-color, #2481cc);
+            background-color: var(--tg-theme-secondary-bg-color, #202020);
+            color: var(--tg-theme-text-color, #ffffff);
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--tg-theme-button-color, #2481cc);
+            color: var(--tg-theme-button-text-color, #ffffff);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+
+    <h3>📅 Выберите дату и время</h3>
+    
+    <div class="container">
+        <label for="datePicker">Дата визита:</label>
+        <input type="date" id="datePicker">
+
+        <label for="timePicker">Время записи:</label>
+        <select id="timePicker">
+            <option value="10:00">10:00</option>
+            <option value="12:00">12:00</option>
+            <option value="14:00">14:00</option>
+            <option value="16:00">16:00</option>
+        </select>
+
+        <button id="sendBtn">Подтвердить запись</button>
+    </div>
+
+    <script>
+        // Инициализируем Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.expand(); // Расширяем WebApp на весь экран
+
+        // Ограничиваем выбор даты (нельзя выбрать вчера)
+        const datePicker = document.getElementById('datePicker');
+        const today = new Date().toISOString().split('T')[0];
+        datePicker.min = today;
+        datePicker.value = today;
+
+        // Логика нажатия на кнопку отправки
+        document.getElementById('sendBtn').addEventListener('click', () => {
+            const selectedDate = datePicker.value; // формат YYYY-MM-DD
+            const selectedTime = document.getElementById('timePicker').value;
+
+            if (!selectedDate) {
+                alert('Пожалуйста, выберите дату');
+                return;
+            }
+
+            // Форматируем дату в привычный для нашей системы вид DD.MM.YYYY
+            const [year, month, day] = selectedDate.split('-');
+            const formattedDate = `${day}.${month}.${year}`;
+
+            // Собираем объект данных для отправки назад в n8n через бот
+            const resultData = {
+                date: formattedDate,
+                time: selectedTime,
+                source: "webapp_calendar"
+            };
+
+            // Отправляем данные в виде строки в Telegram бота
+            tg.sendData(JSON.stringify(resultData));
+            
+            // Закрываем WebApp окно
+            tg.close();
+        });
+    </script>
+</body>
+</html>
